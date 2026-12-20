@@ -13,4 +13,4 @@ GitHub Pagesで公開されたURLをスマホやPCで開くだけです。司会
 
 ## 開発
 
-`index.html` 1ファイルのみ。ビルド不要。`main` ブランチへpushするとGitHub ActionsでGitHub Pagesへデプロイされます。
+`index.html` 1ファイルのみ。ビルド不要。GitHub Pages（mainブランチ / root）で公開しています: https://tanny-pm.github.io/bonenkai-party-app/

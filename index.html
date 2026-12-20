@@ -144,7 +144,7 @@
       <h2>⏱️ 10秒ピタリチャレンジ</h2>
       <p class="desc">スタートを押すとカウントが始まります。「ちょうど10秒！」と思った瞬間にストップを押してください。</p>
       <div class="timer-display" id="timerDisplay">0.00</div>
-      <div class="timer-status" id="timerStatus">スタートを押してね</div>
+      <div class="timer-status" id="timerStatus"></div>
       <div class="timer-btns">
         <button class="big-btn" id="startBtn">▶ スタート</button>
         <button class="big-btn" id="stopBtn" disabled>■ ストップ</button>
@@ -351,7 +351,7 @@ function resetTimer() {
   running = false;
   cancelAnimationFrame(rafId);
   display.textContent = "0.00";
-  statusEl.textContent = "スタートを押してね";
+  statusEl.textContent = "";
   resultEl.classList.remove("show");
   startBtn.disabled = false;
   stopBtn.disabled = true;

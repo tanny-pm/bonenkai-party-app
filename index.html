@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>忘年会パーティーアプリ 🎉</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(135deg, #ff6ec7 0%, #7873f5 50%, #42c2ff 100%);
+    min-height: 100vh; color: #fff; padding: 20px 16px 48px;
+    overflow-x: hidden;
+  }
+  .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .confetti i {
+    position: absolute; top: -16px; width: 10px; height: 16px; border-radius: 3px;
+    animation: fall linear infinite; opacity: .85;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+  h1 {
+    text-align: center; font-size: clamp(28px, 7vw, 44px); letter-spacing: .04em;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.25); margin: 12px 0 4px;
+    animation: bounce 1.6s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100% { transform: translateY(0) rotate(-1deg);} 50% { transform: translateY(-6px) rotate(1deg);} }
+  .subtitle { text-align: center; opacity: .95; margin-bottom: 24px; font-weight: bold; }
+  section {
+    background: rgba(255,255,255,.96); color: #333; border-radius: 24px;
+    padding: 24px 20px 28px; margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.28);
+  }
+  h2 { font-size: 24px; margin-bottom: 6px; }
+  .desc { color: #666; font-size: 14px; margin-bottom: 18px; line-height: 1.6; }
+  .sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .sound-btn {
+    border: none; cursor: pointer; border-radius: 18px; padding: 20px 10px 16px;
+    font-family: inherit; font-size: 18px; font-weight: bold; color: #fff;
+    box-shadow: 0 6px 0 rgba(0,0,0,.25); transition: transform .08s, box-shadow .08s, filter .15s;
+  }
+  .sound-btn:hover { filter: brightness(1.08); }
+  .sound-btn:active, .sound-btn.playing { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .sound-btn .emoji { display: block; font-size: 34px; margin-bottom: 6px; }
+  .sound-btn small { display: block; font-size: 12px; font-weight: normal; opacity: .92; margin-top: 4px; }
+  .c1 { background: linear-gradient(160deg,#ff9a3d,#ff5e62); }
+  .c2 { background: linear-gradient(160deg,#36d1dc,#5b86e5); }
+  .c3 { background: linear-gradient(160deg,#f7971e,#ffd200); color:#5a3b00; }
+  .c4 { background: linear-gradient(160deg,#8e2de2,#ff6ec7); }
+  .c5 { background: linear-gradient(160deg,#11998e,#38ef7d); }
+  .c6 { background: linear-gradient(160deg,#fc4a1a,#f7b733); }
+  .c7 { background: linear-gradient(160deg,#4facfe,#00f2fe); }
+  .c8 { background: linear-gradient(160deg,#fa709a,#fee140); color:#6b2440; }
+  .timer-display {
+    text-align: center; font-size: clamp(56px, 16vw, 96px); font-weight: bold;
+    font-variant-numeric: tabular-nums; line-height: 1.1; margin: 8px 0 4px;
+    color: #5b3df5; text-shadow: 2px 2px 0 #ffe3f3;
+    min-height: 1.1em;
+  }
+  .timer-status { text-align: center; font-size: 17px; font-weight: bold; color: #555; min-height: 1.6em; margin-bottom: 16px; }
+  .timer-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .big-btn {
+    border: none; cursor: pointer; border-radius: 999px; padding: 18px 44px;
+    font-family: inherit; font-size: 24px; font-weight: bold; color: #fff;
+    box-shadow: 0 7px 0 rgba(0,0,0,.25); transition: transform .08s, box-shadow .08s, opacity .2s;
+  }
+  .big-btn:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .big-btn:disabled { opacity: .35; cursor: default; }
+  #startBtn { background: linear-gradient(160deg,#38ef7d,#11998e); }
+  #stopBtn { background: linear-gradient(160deg,#ff5e62,#ff9966); }
+  .result {
+    text-align: center; margin-top: 20px; padding: 18px; border-radius: 18px;
+    background: #fff7e0; border: 3px dashed #ffb703; display: none;
+  }
+  .result.show { display: block; animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: scale(.85);} 60% { transform: scale(1.05);} 100% { transform: scale(1);} }
+  .result .judge { font-size: 30px; font-weight: bold; }
+  .result .diff { font-size: 17px; color: #555; margin-top: 6px; }
+  .history { margin-top: 18px; font-size: 15px; color: #555; }
+  .history h3 { font-size: 16px; color: #333; margin-bottom: 8px; text-align: center; }
+  .history ol { list-style: none; }
+  .history li {
+    display: flex; justify-content: space-between; padding: 7px 12px;
+    border-radius: 10px; background: #f4f1ff; margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .history li.best { background: #ffe3f3; font-weight: bold; }
+  footer { text-align: center; opacity: .9; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<main>
+  <h1>🎉 忘年会パーティーアプリ 🎉</h1>
+  <p class="subtitle">クイズ効果音 ＆ 10秒ピタリチャレンジ</p>
+
+  <section>
+    <h2>🔊 クイズ効果音ボタン</h2>
+    <p class="desc">ボタンを押すと効果音が鳴ります。音量に注意！司会のスマホやPCをスピーカーにつないで使ってください。</p>
+    <div class="sound-grid" id="soundGrid"></div>
+  </section>
+
+  <section>
+    <h2>⏱️ 10秒ピタリチャレンジ</h2>
+    <p class="desc">スタートを押すとカウントが始まります。3秒を過ぎると表示が消えるので、「ちょうど10秒！」と思った瞬間にストップを押してください。</p>
+    <div class="timer-display" id="timerDisplay">0.00</div>
+    <div class="timer-status" id="timerStatus">スタートを押してね</div>
+    <div class="timer-btns">
+      <button class="big-btn" id="startBtn">▶ スタート</button>
+      <button class="big-btn" id="stopBtn" disabled>■ ストップ</button>
+    </div>
+    <div class="result" id="result">
+      <div class="judge" id="judge"></div>
+      <div class="diff" id="diff"></div>
+    </div>
+    <div class="history" id="history"></div>
+  </section>
+
+  <footer>よいお年を！🍻</footer>
+</main>
+
+<script>
+"use strict";
+// ---------- confetti ----------
+(function () {
+  const box = document.getElementById("confetti");
+  const colors = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2", "#ffffff", "#ff9a3d"];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement("i");
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.background = colors[i % colors.length];
+    el.style.animationDuration = 5 + Math.random() * 6 + "s";
+    el.style.animationDelay = -Math.random() * 8 + "s";
+    el.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    box.appendChild(el);
+  }
+})();
+
+// ---------- sound synthesis (Web Audio, no audio files) ----------
+let audioCtx = null;
+function ctx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol, slideTo) {
+  const ac = ctx(), t = ac.currentTime + start;
+  const osc = ac.createOscillator(), gain = ac.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol || 0.25, t + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+function noise(start, dur, vol, filterFreq) {
+  const ac = ctx(), t = ac.currentTime + start;
+  const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const filter = ac.createBiquadFilter();
+  filter.type = "bandpass"; filter.frequency.value = filterFreq || 1200; filter.Q.value = 0.8;
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(vol || 0.2, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(filter).connect(gain).connect(ac.destination);
+  src.start(t);
+}
+
+const SOUNDS = [
+  { emoji: "⭕", label: "正解！", sub: "ピンポーン", cls: "c1", play() {
+      tone(880, 0, 0.35, "sine", 0.3); tone(1318.5, 0.18, 0.55, "sine", 0.3);
+  }},
+  { emoji: "❌", label: "不正解", sub: "ブブー", cls: "c2", play() {
+      tone(185, 0, 0.55, "sawtooth", 0.18); tone(174, 0, 0.55, "square", 0.1);
+  }},
+  { emoji: "❓", label: "問題です", sub: "ジャジャン", cls: "c3", play() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.4, "triangle", 0.28));
+  }},
+  { emoji: "🤔", label: "考え中", sub: "シンキングタイム", cls: "c4", play() {
+      [659.25, 587.33, 523.25, 587.33, 659.25, 587.33, 523.25].forEach((f, i) =>
+        tone(f, i * 0.32, 0.3, "sine", 0.22));
+  }},
+  { emoji: "🥁", label: "ドラムロール", sub: "結果発表の前に", cls: "c5", play() {
+      for (let i = 0; i < 40; i++) noise(i * 0.045, 0.05, 0.1 + i * 0.004, 900);
+      noise(1.85, 0.5, 0.35, 2500); tone(1046.5, 1.85, 0.6, "triangle", 0.25);
+  }},
+  { emoji: "🎺", label: "ファンファーレ", sub: "優勝・大正解", cls: "c6", play() {
+      const seq = [[523.25,0],[523.25,0.16],[523.25,0.32],[659.25,0.48],[783.99,0.8],[659.25,1.12],[783.99,1.44]];
+      seq.forEach(([f, s]) => { tone(f, s, 0.45, "square", 0.12); tone(f * 2, s, 0.45, "triangle", 0.12); });
+  }},
+  { emoji: "👏", label: "拍手", sub: "パチパチパチ", cls: "c7", play() {
+      for (let i = 0; i < 90; i++) noise(Math.random() * 1.8, 0.07, 0.12, 1500 + Math.random() * 1200);
+  }},
+  { emoji: "⏰", label: "時間切れ", sub: "チーン…", cls: "c8", play() {
+      tone(1567.98, 0, 1.4, "sine", 0.28); tone(3135.96, 0, 0.9, "sine", 0.08);
+  }},
+];
+
+const grid = document.getElementById("soundGrid");
+SOUNDS.forEach((s) => {
+  const btn = document.createElement("button");
+  btn.className = "sound-btn " + s.cls;
+  btn.innerHTML = '<span class="emoji">' + s.emoji + "</span>" + s.label + "<small>" + s.sub + "</small>";
+  btn.addEventListener("click", () => {
+    s.play();
+    btn.classList.add("playing");
+    setTimeout(() => btn.classList.remove("playing"), 250);
+  });
+  grid.appendChild(btn);
+});
+
+// ---------- 10 second challenge ----------
+const display = document.getElementById("timerDisplay");
+const statusEl = document.getElementById("timerStatus");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const resultEl = document.getElementById("result");
+const judgeEl = document.getElementById("judge");
+const diffEl = document.getElementById("diff");
+
+let startTime = null, rafId = null, running = false;
+const attempts = [];
+
+function renderHistory() {
+  const box = document.getElementById("history");
+  if (!attempts.length) { box.innerHTML = ""; return; }
+  const best = Math.min(...attempts.map((a) => Math.abs(a - 10)));
+  const rows = attempts.map((a, i) => {
+    const d = a - 10, sign = d > 0 ? "+" : "";
+    const cls = Math.abs(d) === best ? ' class="best"' : "";
+    const crown = Math.abs(d) === best ? " 👑" : "";
+    return "<li" + cls + "><span>" + (i + 1) + "人目" + crown + "</span><span>" +
+      a.toFixed(2) + " 秒（" + sign + d.toFixed(2) + "）</span></li>";
+  }).join("");
+  box.innerHTML = "<h3>🏅 みんなの記録（👑＝いちばん近い人）</h3><ol>" + rows + "</ol>";
+}
+
+function tick() {
+  const elapsed = (performance.now() - startTime) / 1000;
+  if (elapsed < 3) {
+    display.textContent = elapsed.toFixed(2);
+  } else {
+    display.textContent = "？.？？";
+    statusEl.textContent = "……（表示は消えた！体感で10秒を狙って）";
+  }
+  if (elapsed > 30) { stopTimer(); return; }
+  rafId = requestAnimationFrame(tick);
+}
+
+function judge(diff) {
+  const a = Math.abs(diff);
+  if (a <= 0.05) return "🏆 神業！ピッタリ賞！";
+  if (a <= 0.2) return "🎉 すごい！ほぼピッタリ！";
+  if (a <= 0.5) return "👏 おしい！かなり正確！";
+  if (a <= 1.0) return "😄 いい線いってる！";
+  if (a <= 2.0) return "🍺 ほろ酔い判定";
+  return "🤣 体内時計、要修理！";
+}
+
+function startTimer() {
+  ctx(); // unlock audio on user gesture
+  running = true;
+  startTime = performance.now();
+  resultEl.classList.remove("show");
+  statusEl.textContent = "カウント中…3秒で表示が消えます";
+  display.textContent = "0.00";
+  startBtn.disabled = true;
+  stopBtn.disabled = false;
+  tone(880, 0, 0.15, "sine", 0.2);
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopTimer() {
+  if (!running) return;
+  running = false;
+  cancelAnimationFrame(rafId);
+  const elapsed = (performance.now() - startTime) / 1000;
+  const diff = elapsed - 10;
+  display.textContent = elapsed.toFixed(2);
+  statusEl.textContent = "結果発表！";
+  judgeEl.textContent = judge(diff);
+  const sign = diff > 0 ? "+" : "";
+  diffEl.textContent = "記録 " + elapsed.toFixed(2) + " 秒（10秒との差 " + sign + diff.toFixed(2) + " 秒）";
+  resultEl.classList.add("show");
+  attempts.push(elapsed);
+  renderHistory();
+  startBtn.disabled = false;
+  startBtn.textContent = "↻ もう一度";
+  stopBtn.disabled = true;
+  if (Math.abs(diff) <= 0.2) SOUNDS[5].play();       // fanfare
+  else if (Math.abs(diff) <= 0.5) SOUNDS[0].play();  // correct
+  else SOUNDS[1].play();                             // wrong
+}
+
+startBtn.addEventListener("click", startTimer);
+stopBtn.addEventListener("click", stopTimer);
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.repeat) return;
+  e.preventDefault();
+  if (running) stopTimer(); else startTimer();
+});
+</script>
+</body>
+</html>

@@ -85,6 +85,27 @@
     font-variant-numeric: tabular-nums;
   }
   .history li.best { background: #ffe3f3; font-weight: bold; }
+  .view { display: none; }
+  .view.active { display: block; animation: pop .3s ease; }
+  .menu { display: grid; gap: 18px; }
+  .menu-btn {
+    display: block; text-decoration: none; text-align: center; border-radius: 24px;
+    padding: 36px 20px; color: #fff; font-size: 28px; font-weight: bold;
+    box-shadow: 0 8px 0 rgba(0,0,0,.25); transition: transform .08s, box-shadow .08s, filter .15s;
+  }
+  .menu-btn:hover { filter: brightness(1.08); }
+  .menu-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .menu-btn .emoji { display: block; font-size: 52px; margin-bottom: 8px; }
+  .menu-btn small { display: block; font-size: 15px; font-weight: normal; opacity: .95; margin-top: 6px; }
+  .menu-sound { background: linear-gradient(160deg,#ff9a3d,#ff5e62); }
+  .menu-timer { background: linear-gradient(160deg,#36d1dc,#5b86e5); }
+  .back-btn {
+    display: inline-block; text-decoration: none; background: rgba(255,255,255,.92);
+    color: #5b3df5; font-weight: bold; border-radius: 999px; padding: 10px 22px;
+    margin-bottom: 16px; box-shadow: 0 4px 0 rgba(0,0,0,.2);
+  }
+  .credit { text-align: center; font-size: 13px; color: #777; margin-top: 16px; line-height: 1.7; }
+  .credit a { color: #5b3df5; }
   footer { text-align: center; opacity: .9; font-size: 13px; }
 </style>
 </head>
@@ -94,33 +115,65 @@
   <h1>🎉 忘年会パーティーアプリ 🎉</h1>
   <p class="subtitle">クイズ効果音 ＆ 10秒ピタリチャレンジ</p>
 
-  <section>
-    <h2>🔊 クイズ効果音ボタン</h2>
-    <p class="desc">ボタンを押すと効果音が鳴ります。音量に注意！司会のスマホやPCをスピーカーにつないで使ってください。</p>
-    <div class="sound-grid" id="soundGrid"></div>
-  </section>
+  <div class="view" id="view-top">
+    <div class="menu">
+      <a class="menu-btn menu-sound" href="#sounds">
+        <span class="emoji">🔊</span>クイズ効果音ボタン
+        <small>司会用：正解・不正解などの効果音を鳴らす</small>
+      </a>
+      <a class="menu-btn menu-timer" href="#timer">
+        <span class="emoji">⏱️</span>10秒ピタリチャレンジ
+        <small>参加者用：体感でちょうど10秒を狙う</small>
+      </a>
+    </div>
+  </div>
 
-  <section>
-    <h2>⏱️ 10秒ピタリチャレンジ</h2>
-    <p class="desc">スタートを押すとカウントが始まります。3秒を過ぎると表示が消えるので、「ちょうど10秒！」と思った瞬間にストップを押してください。</p>
-    <div class="timer-display" id="timerDisplay">0.00</div>
-    <div class="timer-status" id="timerStatus">スタートを押してね</div>
-    <div class="timer-btns">
-      <button class="big-btn" id="startBtn">▶ スタート</button>
-      <button class="big-btn" id="stopBtn" disabled>■ ストップ</button>
-    </div>
-    <div class="result" id="result">
-      <div class="judge" id="judge"></div>
-      <div class="diff" id="diff"></div>
-    </div>
-    <div class="history" id="history"></div>
-  </section>
+  <div class="view" id="view-sounds">
+    <a class="back-btn" href="#top">← トップへ戻る</a>
+    <section>
+      <h2>🔊 クイズ効果音ボタン</h2>
+      <p class="desc">ボタンを押すと効果音が鳴ります。音量に注意！司会のスマホやPCをスピーカーにつないで使ってください。</p>
+      <div class="sound-grid" id="soundGrid"></div>
+      <p class="credit">効果音提供：<a href="https://otologic.jp" target="_blank" rel="noopener">OtoLogic</a>（CC BY 4.0）</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-timer">
+    <a class="back-btn" href="#top">← トップへ戻る</a>
+    <section>
+      <h2>⏱️ 10秒ピタリチャレンジ</h2>
+      <p class="desc">スタートを押すとカウントが始まります。「ちょうど10秒！」と思った瞬間にストップを押してください。</p>
+      <div class="timer-display" id="timerDisplay">0.00</div>
+      <div class="timer-status" id="timerStatus">スタートを押してね</div>
+      <div class="timer-btns">
+        <button class="big-btn" id="startBtn">▶ スタート</button>
+        <button class="big-btn" id="stopBtn" disabled>■ ストップ</button>
+      </div>
+      <div class="result" id="result">
+        <div class="judge" id="judge"></div>
+        <div class="diff" id="diff"></div>
+        <button class="big-btn" id="resetBtn" style="margin-top:16px;background:linear-gradient(160deg,#8e2de2,#ff6ec7);">↻ もう一度</button>
+      </div>
+      <div class="history" id="history"></div>
+    </section>
+  </div>
 
   <footer>よいお年を！🍻</footer>
 </main>
 
 <script>
 "use strict";
+// ---------- page routing (top / sounds / timer) ----------
+function showView() {
+  const hash = location.hash.replace("#", "");
+  const name = ["sounds", "timer"].includes(hash) ? hash : "top";
+  document.querySelectorAll(".view").forEach((v) =>
+    v.classList.toggle("active", v.id === "view-" + name));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", showView);
+showView();
+
 // ---------- confetti ----------
 (function () {
   const box = document.getElementById("confetti");
@@ -171,35 +224,33 @@ function noise(start, dur, vol, filterFreq) {
   src.start(t);
 }
 
+// Sound effects: OtoLogic (https://otologic.jp), CC BY 4.0
 const SOUNDS = [
-  { emoji: "⭕", label: "正解！", sub: "ピンポーン", cls: "c1", play() {
-      tone(880, 0, 0.35, "sine", 0.3); tone(1318.5, 0.18, 0.55, "sine", 0.3);
-  }},
-  { emoji: "❌", label: "不正解", sub: "ブブー", cls: "c2", play() {
-      tone(185, 0, 0.55, "sawtooth", 0.18); tone(174, 0, 0.55, "square", 0.1);
-  }},
-  { emoji: "❓", label: "問題です", sub: "ジャジャン", cls: "c3", play() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.4, "triangle", 0.28));
-  }},
-  { emoji: "🤔", label: "考え中", sub: "シンキングタイム", cls: "c4", play() {
-      [659.25, 587.33, 523.25, 587.33, 659.25, 587.33, 523.25].forEach((f, i) =>
-        tone(f, i * 0.32, 0.3, "sine", 0.22));
-  }},
-  { emoji: "🥁", label: "ドラムロール", sub: "結果発表の前に", cls: "c5", play() {
-      for (let i = 0; i < 40; i++) noise(i * 0.045, 0.05, 0.1 + i * 0.004, 900);
-      noise(1.85, 0.5, 0.35, 2500); tone(1046.5, 1.85, 0.6, "triangle", 0.25);
-  }},
-  { emoji: "🎺", label: "ファンファーレ", sub: "優勝・大正解", cls: "c6", play() {
-      const seq = [[523.25,0],[523.25,0.16],[523.25,0.32],[659.25,0.48],[783.99,0.8],[659.25,1.12],[783.99,1.44]];
-      seq.forEach(([f, s]) => { tone(f, s, 0.45, "square", 0.12); tone(f * 2, s, 0.45, "triangle", 0.12); });
-  }},
-  { emoji: "👏", label: "拍手", sub: "パチパチパチ", cls: "c7", play() {
-      for (let i = 0; i < 90; i++) noise(Math.random() * 1.8, 0.07, 0.12, 1500 + Math.random() * 1200);
-  }},
-  { emoji: "⏰", label: "時間切れ", sub: "チーン…", cls: "c8", play() {
-      tone(1567.98, 0, 1.4, "sine", 0.28); tone(3135.96, 0, 0.9, "sine", 0.08);
-  }},
+  { emoji: "⭕", label: "正解！", sub: "ピンポーン", cls: "c1",
+    src: "https://otologic.jp/sounds/se/pre2/Quiz-Ding_Dong01-2(Mid).mp3" },
+  { emoji: "❌", label: "不正解", sub: "ブブー", cls: "c2",
+    src: "https://otologic.jp/sounds/se/pre2/Quiz-Buzzer01-1(Mid).mp3" },
+  { emoji: "❓", label: "問題です", sub: "デデン", cls: "c3",
+    src: "https://otologic.jp/sounds/se/pre2/Quiz-Question02-1(Low).mp3" },
+  { emoji: "🤔", label: "考え中", sub: "シンキングタイム", cls: "c4",
+    src: "https://otologic.jp/sounds/se/pre/Timer02-1(Timbre1-10_Seconds).mp3" },
+  { emoji: "🥁", label: "ドラムロール", sub: "結果発表", cls: "c5",
+    src: "https://otologic.jp/sounds/se/pre2/Quiz-Results01-2.mp3" },
+  { emoji: "🎺", label: "ファンファーレ", sub: "パパーン", cls: "c6",
+    src: "https://otologic.jp/sounds/se/pre/Phrase01-1.mp3" },
+  { emoji: "👏", label: "拍手", sub: "パチパチパチ", cls: "c7",
+    src: "https://otologic.jp/sounds/se/pre2/Applause-Crowd01-2(Mid).mp3" },
+  { emoji: "⏰", label: "時間切れ", sub: "ピッピッ〜ピー", cls: "c8",
+    src: "https://otologic.jp/sounds/se/pre/Countdown02-1.mp3" },
 ];
+let currentAudio = null;
+SOUNDS.forEach((s) => {
+  s.play = () => {
+    if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+    currentAudio = new Audio(s.src);
+    currentAudio.play().catch(() => {});
+  };
+});
 
 const grid = document.getElementById("soundGrid");
 SOUNDS.forEach((s) => {
@@ -246,7 +297,7 @@ function tick() {
     display.textContent = elapsed.toFixed(2);
   } else {
     display.textContent = "？.？？";
-    statusEl.textContent = "……（表示は消えた！体感で10秒を狙って）";
+    statusEl.textContent = "……";
   }
   if (elapsed > 30) { stopTimer(); return; }
   rafId = requestAnimationFrame(tick);
@@ -267,7 +318,7 @@ function startTimer() {
   running = true;
   startTime = performance.now();
   resultEl.classList.remove("show");
-  statusEl.textContent = "カウント中…3秒で表示が消えます";
+  statusEl.textContent = "カウント中…";
   display.textContent = "0.00";
   startBtn.disabled = true;
   stopBtn.disabled = false;
@@ -289,20 +340,32 @@ function stopTimer() {
   resultEl.classList.add("show");
   attempts.push(elapsed);
   renderHistory();
-  startBtn.disabled = false;
-  startBtn.textContent = "↻ もう一度";
+  startBtn.disabled = true;
   stopBtn.disabled = true;
   if (Math.abs(diff) <= 0.2) SOUNDS[5].play();       // fanfare
   else if (Math.abs(diff) <= 0.5) SOUNDS[0].play();  // correct
   else SOUNDS[1].play();                             // wrong
 }
 
+function resetTimer() {
+  running = false;
+  cancelAnimationFrame(rafId);
+  display.textContent = "0.00";
+  statusEl.textContent = "スタートを押してね";
+  resultEl.classList.remove("show");
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+}
+
 startBtn.addEventListener("click", startTimer);
 stopBtn.addEventListener("click", stopTimer);
+document.getElementById("resetBtn").addEventListener("click", resetTimer);
 document.addEventListener("keydown", (e) => {
   if (e.code !== "Space" || e.repeat) return;
+  if (location.hash !== "#timer") return;
   e.preventDefault();
-  if (running) stopTimer(); else startTimer();
+  if (running) stopTimer();
+  else if (!startBtn.disabled) startTimer();
 });
 </script>
 </body>

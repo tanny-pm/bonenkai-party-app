@@ -43,6 +43,8 @@
   .sound-btn:active, .sound-btn.playing { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
   .sound-btn .emoji { display: block; font-size: 34px; margin-bottom: 6px; }
   .sound-btn small { display: block; font-size: 12px; font-weight: normal; opacity: .92; margin-top: 4px; }
+  .sound-btn .progress { display: block; height: 8px; margin-top: 12px; border-radius: 999px; background: rgba(255,255,255,.35); overflow: hidden; }
+  .sound-btn .progress i { display: block; height: 100%; width: 0%; border-radius: 999px; background: rgba(255,255,255,.95); }
   .c1 { background: linear-gradient(160deg,#ff9a3d,#ff5e62); }
   .c2 { background: linear-gradient(160deg,#36d1dc,#5b86e5); }
   .c3 { background: linear-gradient(160deg,#f7971e,#ffd200); color:#5a3b00; }
@@ -243,24 +245,41 @@ const SOUNDS = [
   { emoji: "⏰", label: "時間切れ", sub: "ピッピッ〜ピー", cls: "c8",
     src: "https://otologic.jp/sounds/se/pre/Countdown02-1.mp3" },
 ];
-let currentAudio = null;
+function stopSound(s) {
+  if (s.audio) { s.audio.pause(); s.audio.currentTime = 0; }
+  s.playing = false;
+  if (s.btn) s.btn.classList.remove("playing");
+  if (s.bar) s.bar.style.width = "0%";
+}
 SOUNDS.forEach((s) => {
+  s.audio = new Audio(s.src);
+  s.audio.preload = "auto";
+  s.playing = false;
   s.play = () => {
-    if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
-    currentAudio = new Audio(s.src);
-    currentAudio.play().catch(() => {});
+    SOUNDS.forEach((o) => { if (o !== s) stopSound(o); });
+    s.audio.currentTime = 0;
+    s.audio.play().catch(() => {});
+    s.playing = true;
+    if (s.btn) s.btn.classList.add("playing");
   };
+  s.audio.addEventListener("timeupdate", () => {
+    if (s.bar && s.audio.duration) {
+      s.bar.style.width = (s.audio.currentTime / s.audio.duration * 100) + "%";
+    }
+  });
+  s.audio.addEventListener("ended", () => stopSound(s));
 });
 
 const grid = document.getElementById("soundGrid");
 SOUNDS.forEach((s) => {
   const btn = document.createElement("button");
   btn.className = "sound-btn " + s.cls;
-  btn.innerHTML = '<span class="emoji">' + s.emoji + "</span>" + s.label + "<small>" + s.sub + "</small>";
+  btn.innerHTML = '<span class="emoji">' + s.emoji + "</span>" + s.label +
+    "<small>" + s.sub + '</small><span class="progress"><i></i></span>';
+  s.btn = btn;
+  s.bar = btn.querySelector(".progress i");
   btn.addEventListener("click", () => {
-    s.play();
-    btn.classList.add("playing");
-    setTimeout(() => btn.classList.remove("playing"), 250);
+    if (s.playing) stopSound(s); else s.play();
   });
   grid.appendChild(btn);
 });
@@ -288,7 +307,7 @@ function renderHistory() {
     return "<li" + cls + "><span>" + (i + 1) + "人目" + crown + "</span><span>" +
       a.toFixed(2) + " 秒（" + sign + d.toFixed(2) + "）</span></li>";
   }).join("");
-  box.innerHTML = "<h3>🏅 みんなの記録（👑＝いちばん近い人）</h3><ol>" + rows + "</ol>";
+  box.innerHTML = "<h3>🏅 あなたの記録（👑＝いちばん近い記録）</h3><ol>" + rows + "</ol>";
 }
 
 function tick() {
